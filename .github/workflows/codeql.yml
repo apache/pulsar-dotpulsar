@@ -26,10 +26,10 @@ jobs:
         uses: actions/checkout@v7
       
       # Add .NET 9 setup before CodeQL initialization
-      - name: Setup .NET 9
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 9.x
+          dotnet-version: 11.x
       
       # Initializes the CodeQL tools for scanning
       - name: Initialize CodeQL

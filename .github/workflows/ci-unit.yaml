@@ -40,7 +40,7 @@ jobs:
         uses: actions/setup-dotnet@v6
         id: setupstep
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '11.0.x'
 
       - name: run unit tests
         run: |
