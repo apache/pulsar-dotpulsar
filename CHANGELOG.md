@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- .NET 11 added as a target framework
+
+### Changed
+
+- **Breaking**: Renamed the OpenTelemetry metadata fields for tracing from 'messaging.trace_parent' to 'traceparent' and 'messaging.trace_state' to 'tracestate'
+- Updated the Microsoft.Bcl.AsyncInterfaces dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.0
+- Updated the Microsoft.Extensions.ObjectPool dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.X
+- Updated the Microsoft.Extensions.ObjectPool dependency from version 10.0.12 to 10.0.15 for .NET 10
+- Updated the System.Collections.Immutable from version 10.0.12 to 11.0.0 for .NET Standard 2.X
+- Updated the System.Diagnostics.DiagnosticSource dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.X
+- Updated the System.IO.Pipelines dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.X
+- Updated the System.Text.Json dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.X
+
+### Removed
+
+- .NET 8 and 9 removed as a target frameworks
+
 ## [5.3.4] - 2026-10-09
 
 ### Changed
