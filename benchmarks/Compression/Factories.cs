@@ -36,6 +36,11 @@ public static class Factories
         BuiltinZlibCompressionCompressorFactory = compressor!;
         BuiltinZlibCompressionDecompressorFactory = decompressor!;
 
+        if (!BuiltinZstdCompression.TryLoading(out compressor, out decompressor))
+            throw new Exception("Could not load BuiltinZstdCompression");
+        BuiltinZstdCompressionCompressorFactory = compressor!;
+        BuiltinZstdCompressionDecompressorFactory = decompressor!;
+
         if (!ZstdCompression.TryLoading(out compressor, out decompressor))
             throw new Exception("Could not load ZstdNet");
         ZstdNetCompressorFactory = compressor!;
@@ -55,6 +60,9 @@ public static class Factories
 
     public static ICompressorFactory BuiltinZlibCompressionCompressorFactory { get; }
     public static IDecompressorFactory BuiltinZlibCompressionDecompressorFactory { get; }
+
+    public static ICompressorFactory BuiltinZstdCompressionCompressorFactory { get; }
+    public static IDecompressorFactory BuiltinZstdCompressionDecompressorFactory { get; }
 
     public static ICompressorFactory ZstdNetCompressorFactory { get; }
     public static IDecompressorFactory ZstdNetDecompressorFactory { get; }

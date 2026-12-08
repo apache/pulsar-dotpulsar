@@ -52,7 +52,18 @@ public static class CompressionFactories
 
     private static void LoadSupportForZstd()
     {
-        if (ZstdSharpCompression.TryLoading(out var compressorFactory, out var decompressorFactory))
+        ICompressorFactory? compressorFactory = null;
+        IDecompressorFactory? decompressorFactory = null;
+
+#if NET11_0_OR_GREATER
+        if (BuiltinZstdCompression.TryLoading(out compressorFactory, out decompressorFactory))
+        {
+            Add(compressorFactory, decompressorFactory);
+            return;
+        }
+#endif
+
+        if (ZstdSharpCompression.TryLoading(out compressorFactory, out decompressorFactory))
             Add(compressorFactory, decompressorFactory);
         else if (ZstdCompression.TryLoading(out compressorFactory, out decompressorFactory))
             Add(compressorFactory, decompressorFactory);

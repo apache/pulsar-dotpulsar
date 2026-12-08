@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 
 - .NET 11 added as a target framework
+- Zstd compression for .NET 11 using the built-in Zstandard APIs from System.IO.Compression
 
 ### Changed
 
@@ -20,10 +21,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Updated the System.Diagnostics.DiagnosticSource dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.X
 - Updated the System.IO.Pipelines dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.X
 - Updated the System.Text.Json dependency from version 10.0.12 to 11.0.0 for .NET Standard 2.X
+- Speed up producer batch acknowledgement (Thanks for the PR, David Thorne)
 
 ### Removed
 
 - .NET 8 and 9 removed as a target frameworks
+
+### Fixed
+
+- Fix bulk acknowledgments for batched messages (Thanks for the PR, David Thorne)
 
 ## [5.3.4] - 2026-10-09
 

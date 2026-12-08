@@ -39,6 +39,8 @@ public class Decompress
             IronSnappyData = compressor.Compress(data);
         using (var compressor = Factories.BuiltinZlibCompressionCompressorFactory.Create())
             BuiltinZlibData = compressor.Compress(data);
+        using (var compressor = Factories.BuiltinZstdCompressionCompressorFactory.Create())
+            BuiltinZstdData = compressor.Compress(data);
         using (var compressor = Factories.ZstdNetCompressorFactory.Create())
             ZstdNetData = compressor.Compress(data);
         using (var compressor = Factories.ZstdSharpCompressorFactory.Create())
@@ -49,6 +51,7 @@ public class Decompress
     public ReadOnlySequence<byte> K4aosCompressionLz4Data { get; private set; }
     public ReadOnlySequence<byte> IronSnappyData { get; private set; }
     public ReadOnlySequence<byte> BuiltinZlibData { get; private set; }
+    public ReadOnlySequence<byte> BuiltinZstdData { get; private set; }
     public ReadOnlySequence<byte> ZstdNetData { get; private set; }
     public ReadOnlySequence<byte> ZstdSharpData { get; private set; }
 
@@ -71,6 +74,13 @@ public class Decompress
     {
         using var decompressor = Factories.BuiltinZlibCompressionDecompressorFactory.Create();
         _ = decompressor.Decompress(BuiltinZlibData, DecompressedSize);
+    }
+
+    [Benchmark]
+    public void BuiltinZstd()
+    {
+        using var decompressor = Factories.BuiltinZstdCompressionDecompressorFactory.Create();
+        _ = decompressor.Decompress(BuiltinZstdData, DecompressedSize);
     }
 
     [Benchmark]

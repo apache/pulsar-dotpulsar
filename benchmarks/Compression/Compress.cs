@@ -54,6 +54,13 @@ public class Compress
     }
 
     [Benchmark]
+    public void BuiltinZstd()
+    {
+        using var compressor = Factories.BuiltinZstdCompressionCompressorFactory.Create();
+        _ = compressor.Compress(Data);
+    }
+
+    [Benchmark]
     public void ZstdNet()
     {
         using var compressor = Factories.ZstdNetCompressorFactory.Create();
