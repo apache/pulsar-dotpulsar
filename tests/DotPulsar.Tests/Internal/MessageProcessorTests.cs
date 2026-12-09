@@ -21,14 +21,15 @@ using DotPulsar.Internal;
 [Trait("Category", "Unit")]
 public sealed class MessageProcessorTests : IDisposable
 {
-    private bool _taskHasStarted;
+    private static readonly TimeSpan TaskTimeout = TimeSpan.FromSeconds(30);
+
+    private readonly TaskCompletionSource _taskStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _taskHasCompleted;
     private readonly SemaphoreSlim _semaphore;
     private readonly CancellationTokenSource _cts;
 
     public MessageProcessorTests()
     {
-        _taskHasStarted = false;
         _taskHasCompleted = false;
         _semaphore = new SemaphoreSlim(1);
         _cts = new CancellationTokenSource();
@@ -65,7 +66,7 @@ public sealed class MessageProcessorTests : IDisposable
         //Act
         await _semaphore.WaitAsync(Current.CancellationToken);
         var processTask = uut.Process(_cts.Token).AsTask();
-        while (!_taskHasStarted) { }
+        await _taskStarted.Task.WaitAsync(TaskTimeout, Current.CancellationToken);
         _cts.Cancel();
         await processTask;
         _semaphore.Release();
@@ -87,7 +88,7 @@ public sealed class MessageProcessorTests : IDisposable
         //Act
         await _semaphore.WaitAsync(Current.CancellationToken);
         var processTask = uut.Process(_cts.Token).AsTask();
-        while (!_taskHasStarted) { }
+        await _taskStarted.Task.WaitAsync(TaskTimeout, Current.CancellationToken);
         _cts.Cancel();
         _semaphore.Release();
         await processTask;
@@ -98,7 +99,7 @@ public sealed class MessageProcessorTests : IDisposable
 
     private async ValueTask ProcessMessage(IMessage<byte[]> _, CancellationToken token)
     {
-        _taskHasStarted = true;
+        _taskStarted.TrySetResult();
         await _semaphore.WaitAsync(token);
         _semaphore.Release();
         _taskHasCompleted = true;
