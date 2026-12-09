@@ -39,6 +39,7 @@ The EditorConfig is used to define coding styles, and because the file is human-
 
 DotSettings is a file used to set [Layer-based settings] for Rider and ReSharper.
 This file contains the 'DotPulsar: Full Cleanup' cleanup profile and the setting for enabling auto clean up on save for Visual Studio with ReSharper.
+All formatting rules live in .editorconfig — the single source of truth for code style — so DotSettings only holds the cleanup profile, inspection severities and Rider-specific extras such as naming abbreviations and the user dictionary.
 
 <!-- TOC --><a name="philosophy"></a>
 ### Philosophy behind the choices made in the EditorConfig and DotSettings

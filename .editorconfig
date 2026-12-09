@@ -6,6 +6,8 @@ root = true
 [*]
 indent_style = space
 charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
 
 # XML project files
 [*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,projitems,shproj}]
@@ -17,12 +19,9 @@ indent_size = 2
 
 # Code files
 [*.{cs,csx,vb,vbx}]
-trim_trailing_whitespace = true
 tab_width = 4
 indent_size = 4
 
-# New line preferences
-insert_final_newline = true
 ###############################
 # .NET Coding Conventions     #
 ###############################
@@ -111,7 +110,9 @@ csharp_style_conditional_delegate_call = true:suggestion
 # Modifier preferences
 csharp_preferred_modifier_order = public, private, protected, internal, static, extern, new, virtual, abstract, sealed, override, readonly, unsafe, volatile, async:suggestion
 # Expression-level preferences
-csharp_prefer_braces = true:silent
+# IDE0011 (csharp_prefer_braces): one-line/single-statement bodies stay braceless (e.g. `if (x) return y;`);
+# braces are only expected when the body spans multiple lines.
+csharp_prefer_braces = when_multiline
 csharp_style_deconstructed_variable_declaration = true:suggestion
 csharp_prefer_simple_default_expression = true:suggestion
 csharp_prefer_simple_using_statement = true:suggestion
@@ -187,11 +188,45 @@ resharper_csharp_blank_lines_around_single_line_type = 0
 # https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_BlankLinesPageScheme.html#resharper_csharp_blank_lines_around_invocable
 resharper_csharp_blank_lines_around_invocable = 0
 
-#   Line wrapping  
+#   Line wrapping
 # https://www.jetbrains.com/help/rider/EditorConfig_CSHARP_LineBreaksPageSchema.html#resharper_csharp_max_line_length
-resharper_csharp_max_line_length = 0 # Default 120, but DC recommends setting it to 0 aka disabled.
-# https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_LineBreaksPageSchema.html?keymap=rs#resharper_csharp_wrap_before_arrow_with_expressions
-resharper_wrap_before_arrow_with_expressions = false
+# Default 120, but DC recommends setting it to 0 aka disabled.
+resharper_csharp_max_line_length = 0
+# Note: Arrow wrapping (wrap_before_arrow_with_expressions) is deliberately not
+# configured. The arrangement of expression-bodied members is left to the developer
+# and preserved by resharper_csharp_keep_existing_expr_member_arrangement above.
+
+#   Placement and wrapping (migrated from DotPulsar.sln.DotSettings so that this
+#   file is the single source of truth; values match the code)
+# https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_CSharpCodeStylePageImplSchema.html#resharper_csharp_use_heuristics_for_body_style
+resharper_csharp_use_heuristics_for_body_style = false
+# https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_CSharpCodeStylePageImplSchema.html#resharper_csharp_braces_for_for
+resharper_csharp_braces_for_for = required_for_multiline
+resharper_csharp_braces_for_foreach = required_for_multiline
+resharper_csharp_braces_for_while = required_for_multiline
+# https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_LineBreaksPageSchema.html#resharper_csharp_keep_existing_embedded_arrangement
+resharper_csharp_keep_existing_embedded_arrangement = true
+resharper_csharp_keep_existing_embedded_block_arrangement = true
+resharper_csharp_keep_existing_initializer_arrangement = false
+resharper_csharp_keep_existing_switch_expression_arrangement = false
+resharper_csharp_max_array_initializer_elements_on_line = 10
+resharper_csharp_max_initializer_elements_on_line = 4
+# https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_LineBreaksPageSchema.html#resharper_csharp_place_accessorholder_attribute_on_same_line
+resharper_csharp_place_accessorholder_attribute_on_same_line = never
+resharper_csharp_place_expr_accessor_on_single_line = always
+resharper_csharp_place_expr_method_on_single_line = never
+resharper_csharp_place_expr_property_on_single_line = always
+resharper_csharp_place_field_attribute_on_same_line = never
+resharper_csharp_place_simple_case_statement_on_same_line = never
+resharper_csharp_place_simple_embedded_statement_on_same_line = never
+resharper_csharp_place_simple_initializer_on_single_line = true
+# https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_SpacesPageSchema.html#resharper_csharp_space_within_single_line_array_initializer_braces
+resharper_csharp_space_within_single_line_array_initializer_braces = true
+# https://www.jetbrains.com/help/resharper/EditorConfig_CSHARP_LineBreaksPageSchema.html#resharper_csharp_wrap_array_initializer_style
+resharper_csharp_wrap_array_initializer_style = wrap_if_long
+resharper_csharp_wrap_before_extends_colon = false
+resharper_csharp_wrap_before_first_type_parameter_constraint = false
+resharper_csharp_wrap_object_and_collection_initializer_style = chop_if_long
 ####################################################################################
 ## These are only active if enabled in code cleanup profile.                      ##
 ## Editor | Code Cleanup | Apply code body style (expression body vs. block body) ##
