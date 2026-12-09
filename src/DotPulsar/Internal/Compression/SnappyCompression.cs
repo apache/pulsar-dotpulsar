@@ -117,7 +117,15 @@ public static class SnappyCompression
     }
 
     private static Func<ReadOnlySequence<byte>, int, ReadOnlySequence<byte>> CreateDecompressor(Decode decompress)
-        => (source, size) => new ReadOnlySequence<byte>(decompress(source.ToArray()));
+        => (source, size) =>
+        {
+#if NETSTANDARD2_0
+            var sourceBytes = source.ToArray();
+#else
+            ReadOnlySpan<byte> sourceBytes = source.IsSingleSegment ? source.FirstSpan : source.ToArray();
+#endif
+            return new ReadOnlySequence<byte>(decompress(sourceBytes));
+        };
 
     private static Func<ReadOnlySequence<byte>, ReadOnlySequence<byte>> CreateCompressor(Encode compress)
         => (source) => new ReadOnlySequence<byte>(compress(source.ToArray()));

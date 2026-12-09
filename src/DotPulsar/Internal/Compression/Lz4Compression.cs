@@ -22,6 +22,7 @@ using System.Reflection;
 public static class Lz4Compression
 {
     public delegate int Decode(byte[] source, int sourceOffset, int sourceLength, byte[] target, int targetOffset, int targetLength);
+    public delegate int SpanDecode(ReadOnlySpan<byte> source, Span<byte> target);
     public delegate int Encode(byte[] source, int sourceOffset, int sourceLength, byte[] target, int targetOffset, int targetLength, int level);
     public delegate int MaximumOutputSize(int length);
 
@@ -39,11 +40,12 @@ public static class Lz4Compression
             var methods = lz4Codec.GetMethods(BindingFlags.Public | BindingFlags.Static);
 
             var decode = FindDecode(methods);
+            var spanDecode = TryFindSpanDecode(methods);
             var encode = FindEncode(methods, lz4Level);
             var maximumOutputSize = FindMaximumOutputSize(methods);
 
             compressorFactory = new CompressorFactory(PulsarApi.CompressionType.Lz4, () => new Compressor(CreateCompressor(encode, maximumOutputSize)));
-            decompressorFactory = new DecompressorFactory(PulsarApi.CompressionType.Lz4, () => new Decompressor(CreateDecompressor(decode)));
+            decompressorFactory = new DecompressorFactory(PulsarApi.CompressionType.Lz4, () => new Decompressor(CreateDecompressor(spanDecode, decode)));
 
             return CompressionTester.TestCompression(compressorFactory, decompressorFactory);
         }
@@ -121,6 +123,37 @@ public static class Lz4Compression
         throw new Exception($"A method with the name '{name}' matching the delegate was not found");
     }
 
+    private static SpanDecode? TryFindSpanDecode(MethodInfo[] methods)
+    {
+        const string name = "Decode";
+
+        foreach (var method in methods)
+        {
+            if (method.Name != name || method.ReturnType != typeof(int))
+                continue;
+
+            var parameters = method.GetParameters();
+            if (parameters.Length != 2)
+                continue;
+
+            if (parameters[0].ParameterType != typeof(ReadOnlySpan<byte>) ||
+                parameters[1].ParameterType != typeof(Span<byte>))
+                continue;
+
+            try
+            {
+                return (SpanDecode) method.CreateDelegate(typeof(SpanDecode));
+            }
+            catch
+            {
+                // Runtimes that do not support delegates with span parameters fall back to the array-based overload.
+                return null;
+            }
+        }
+
+        return null;
+    }
+
     private static Encode FindEncode(MethodInfo[] methods, Type lz4Level)
     {
         const string name = "Encode";
@@ -171,13 +204,31 @@ public static class Lz4Compression
         throw new Exception($"A method with the name '{name}' matching the delegate was not found");
     }
 
-    private static Func<ReadOnlySequence<byte>, int, ReadOnlySequence<byte>> CreateDecompressor(Decode decompress)
+    private static Func<ReadOnlySequence<byte>, int, ReadOnlySequence<byte>> CreateDecompressor(SpanDecode? spanDecode, Decode decode)
     {
+        if (spanDecode is not null)
+        {
+            return (source, size) =>
+            {
+                var decompressed = new byte[size];
+#if NETSTANDARD2_0
+                var sourceBytes = source.ToArray();
+#else
+                ReadOnlySpan<byte> sourceBytes = source.IsSingleSegment ? source.FirstSpan : source.ToArray();
+#endif
+                var bytesDecompressed = spanDecode(sourceBytes, decompressed);
+                if (size == bytesDecompressed)
+                    return new ReadOnlySequence<byte>(decompressed);
+
+                throw new CompressionException($"LZ4Codec.Decode returned {bytesDecompressed} but expected {size}");
+            };
+        }
+
         return (source, size) =>
         {
             var decompressed = new byte[size];
             var sourceBytes = source.ToArray();
-            var bytesDecompressed = decompress(sourceBytes, 0, sourceBytes.Length, decompressed, 0, decompressed.Length);
+            var bytesDecompressed = decode(sourceBytes, 0, sourceBytes.Length, decompressed, 0, decompressed.Length);
             if (size == bytesDecompressed)
                 return new ReadOnlySequence<byte>(decompressed);
 

@@ -100,7 +100,15 @@ public sealed class StringSchema : ISchema<string>
     public SchemaInfo SchemaInfo { get; }
 
     public string Decode(ReadOnlySequence<byte> bytes, byte[]? schemaVersion)
-        => _encoding.GetString(bytes.ToArray());
+    {
+#if NETSTANDARD2_0
+        return _encoding.GetString(bytes.ToArray());
+#else
+        return bytes.IsSingleSegment
+            ? _encoding.GetString(bytes.FirstSpan)
+            : _encoding.GetString(bytes.ToArray());
+#endif
+    }
 
     public ReadOnlySequence<byte> Encode(string message)
         => new(_encoding.GetBytes(message));

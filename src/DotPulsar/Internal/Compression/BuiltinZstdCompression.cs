@@ -56,8 +56,9 @@ public static class BuiltinZstdCompression
         => (data, decompressedSize) =>
         {
             var destination = new byte[decompressedSize];
+            ReadOnlySpan<byte> sourceBytes = data.IsSingleSegment ? data.FirstSpan : data.ToArray();
 
-            if (!ZstandardDecoder.TryDecompress(data.ToArray(), destination, out var decompressedLength))
+            if (!ZstandardDecoder.TryDecompress(sourceBytes, destination, out var decompressedLength))
                 throw new CompressionException($"ZstandardDecoder.TryDecompress returned false when decompressing to {decompressedSize} bytes");
 
             if (decompressedSize != decompressedLength)

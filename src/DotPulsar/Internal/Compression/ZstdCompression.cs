@@ -23,6 +23,7 @@ public static class ZstdCompression
 {
     public delegate byte[] Wrap(byte[] src);
     public delegate int Unwrap(byte[] src, byte[] dst, int offset, bool bufferSizePrecheck);
+    public delegate int SpanUnwrap(ReadOnlySpan<byte> src, Span<byte> dst, bool bufferSizePrecheck);
 
     public static bool TryLoading(out ICompressorFactory? compressorFactory, out IDecompressorFactory? decompressorFactory)
     {
@@ -35,6 +36,7 @@ public static class ZstdCompression
             var decompressorType = Find(definedTypes, "ZstdNet.Decompressor");
             var decompressorMethods = decompressorType.GetMethods(BindingFlags.Public | BindingFlags.Instance);
             var unwrapMethod = FindUnwrap(decompressorMethods);
+            var spanUnwrapMethod = TryFindSpanUnwrap(decompressorMethods);
 
             var compressorType = Find(definedTypes, "ZstdNet.Compressor");
             var compressorMethods = compressorType.GetMethods(BindingFlags.Public | BindingFlags.Instance);
@@ -57,7 +59,20 @@ public static class ZstdCompression
                     throw new Exception($"Activator.CreateInstance returned null when trying to create a {decompressorType.FullName}");
 
                 var unwrap = (Unwrap) unwrapMethod.CreateDelegate(typeof(Unwrap), decompressor);
-                return new Decompressor(CreateDecompressor(unwrap), (IDisposable) decompressor);
+                SpanUnwrap? spanUnwrap = null;
+                if (spanUnwrapMethod is not null)
+                {
+                    try
+                    {
+                        spanUnwrap = (SpanUnwrap) spanUnwrapMethod.CreateDelegate(typeof(SpanUnwrap), decompressor);
+                    }
+                    catch
+                    {
+                        // Runtimes that do not support delegates with span parameters fall back to the array-based overload.
+                    }
+                }
+
+                return new Decompressor(CreateDecompressor(spanUnwrap, unwrap), (IDisposable) decompressor);
             });
 
             return CompressionTester.TestCompression(compressorFactory, decompressorFactory);
@@ -140,8 +155,50 @@ public static class ZstdCompression
         throw new Exception($"A method with the name '{name}' matching the delegate was not found");
     }
 
-    private static Func<ReadOnlySequence<byte>, int, ReadOnlySequence<byte>> CreateDecompressor(Unwrap decompress)
+    private static MethodInfo? TryFindSpanUnwrap(MethodInfo[] methods)
     {
+        const string name = "Unwrap";
+
+        foreach (var method in methods)
+        {
+            if (method.Name != name || method.ReturnType != typeof(int))
+                continue;
+
+            var parameters = method.GetParameters();
+            if (parameters.Length != 3)
+                continue;
+
+            if (parameters[0].ParameterType != typeof(ReadOnlySpan<byte>) ||
+                parameters[1].ParameterType != typeof(Span<byte>) ||
+                parameters[2].ParameterType != typeof(bool))
+                continue;
+
+            return method;
+        }
+
+        return null;
+    }
+
+    private static Func<ReadOnlySequence<byte>, int, ReadOnlySequence<byte>> CreateDecompressor(SpanUnwrap? spanDecompress, Unwrap decompress)
+    {
+        if (spanDecompress is not null)
+        {
+            return (source, size) =>
+            {
+                var decompressed = new byte[size];
+#if NETSTANDARD2_0
+                var sourceBytes = source.ToArray();
+#else
+                ReadOnlySpan<byte> sourceBytes = source.IsSingleSegment ? source.FirstSpan : source.ToArray();
+#endif
+                var bytesDecompressed = spanDecompress(sourceBytes, decompressed, false);
+                if (size == bytesDecompressed)
+                    return new ReadOnlySequence<byte>(decompressed);
+
+                throw new CompressionException($"ZstdNet.Decompressor returned {bytesDecompressed} but expected {size}");
+            };
+        }
+
         return (source, size) =>
         {
             var decompressed = new byte[size];
