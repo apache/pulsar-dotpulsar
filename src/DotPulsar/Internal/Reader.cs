@@ -286,7 +286,7 @@ public sealed class Reader<TMessage> : IReader<TMessage>
         };
         var messagePrefetchCount = _readerOptions.MessagePrefetchCount;
         var messageFactory = new MessageFactory<TMessage>(_readerOptions.Schema);
-        var batchHandler = new BatchHandler<TMessage>(false, messageFactory);
+        var batchHandler = new BatchHandler<TMessage>(false, topic, messageFactory);
         var decompressorFactories = CompressionFactories.DecompressorFactories();
         var factory = new ConsumerChannelFactory<TMessage>(correlationId, _processManager, _connectionPool, subscribe, messagePrefetchCount, batchHandler, messageFactory, decompressorFactories, topic);
         var stateManager = new StateManager<ReaderState>(ReaderState.Disconnected, ReaderState.Closed, ReaderState.ReachedEndOfTopic, ReaderState.Faulted);

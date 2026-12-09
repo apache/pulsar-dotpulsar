@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Fixed
 
 - Fix bulk acknowledgments for batched messages (Thanks for the PR, David Thorne)
+- Fix `MessageId.Topic` being empty for batched messages, which prevented acknowledging them on multi-topic consumers
 
 ## [5.3.4] - 2026-10-09
 

@@ -25,14 +25,16 @@ public sealed class BatchHandler<TMessage>
 {
     private readonly object _lock;
     private readonly bool _trackBatches;
+    private readonly string _topic;
     private readonly IMessageFactory<TMessage> _messageFactory;
     private readonly Queue<IMessage<TMessage>> _messages;
     private readonly Dictionary<(ulong LedgerId, ulong EntryId, int Partition), Batch> _batches;
 
-    public BatchHandler(bool trackBatches, IMessageFactory<TMessage> messageFactory)
+    public BatchHandler(bool trackBatches, string topic, IMessageFactory<TMessage> messageFactory)
     {
         _lock = new object();
         _trackBatches = trackBatches;
+        _topic = topic;
         _messageFactory = messageFactory;
         _messages = new Queue<IMessage<TMessage>>();
         _batches = new Dictionary<(ulong LedgerId, ulong EntryId, int Partition), Batch>();
@@ -50,7 +52,7 @@ public sealed class BatchHandler<TMessage>
             index += 4;
             var singleMetadata = SingleMessageMetadata.Parser.ParseFrom(data.Slice(index, singleMetadataSize));
             index += singleMetadataSize;
-            var singleMessageId = new MessageId(messageId.LedgerId, messageId.EntryId, messageId.Partition, i);
+            var singleMessageId = new MessageId(messageId.LedgerId, messageId.EntryId, messageId.Partition, i, _topic);
             var message = _messageFactory.Create(singleMessageId, redeliveryCount, data.Slice(index, singleMetadata.PayloadSize), metadata, singleMetadata);
             messages.Add(message);
             index += (uint) singleMetadata.PayloadSize;

@@ -171,7 +171,7 @@ public sealed class ConsumerChannelTests
     private static (BatchHandler<byte[]> Handler, MessageFactory<byte[]> Factory, DotPulsar.Abstractions.IMessage<byte[]> First, DotPulsar.Abstractions.IMessage<byte[]> Second) CreateBatch()
     {
         var messageFactory = new MessageFactory<byte[]>(DotPulsar.Schema.ByteArray);
-        var batchHandler = new BatchHandler<byte[]>(true, messageFactory);
+        var batchHandler = new BatchHandler<byte[]>(true, "persistent://public/default/test", messageFactory);
         var batchId = new MessageIdData { LedgerId = 1, EntryId = 2, Partition = 0, BatchIndex = -1 };
         var metadata = new MessageMetadata
         {

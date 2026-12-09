@@ -144,6 +144,24 @@ public sealed class BatchHandlerTests
     }
 
     [Fact]
+    public void Add_GivenBatch_ShouldIncludeTopicInMessageIds()
+    {
+        // Arrange
+        var handler = CreateHandler();
+        var batch = CreateId(1, 2, 0);
+
+        // Act
+        var first = AddBatch(handler, batch, 2);
+        var second = handler.GetNext();
+
+        // Assert
+        first!.MessageId.Topic.ShouldBe(Topic);
+        first.MessageId.BatchIndex.ShouldBe(0);
+        second!.MessageId.Topic.ShouldBe(Topic);
+        second.MessageId.BatchIndex.ShouldBe(1);
+    }
+
+    [Fact]
     public void Acknowledge_GivenConcurrentIndices_ShouldCompleteBatchOnce()
     {
         // Arrange
@@ -166,7 +184,9 @@ public sealed class BatchHandlerTests
     }
 
     private static BatchHandler<byte[]> CreateHandler(bool trackBatches = true)
-        => new(trackBatches, new MessageFactory<byte[]>(DotPulsar.Schema.ByteArray));
+        => new(trackBatches, Topic, new MessageFactory<byte[]>(DotPulsar.Schema.ByteArray));
+
+    private const string Topic = "persistent://public/default/test";
 
     private static MessageIdData CreateId(ulong ledger, ulong entry, int partition, int batchIndex = -1)
         => new() { LedgerId = ledger, EntryId = entry, Partition = partition, BatchIndex = batchIndex };
