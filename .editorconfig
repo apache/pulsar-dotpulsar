@@ -83,6 +83,8 @@ dotnet_diagnostic.IDE0290.severity = silent
 dotnet_diagnostic.IDE0301.severity = silent
 # IDE0305: Simplify collection initialization
 dotnet_diagnostic.IDE0305.severity = silent
+# CS1591: Missing XML comment for publicly visible type or member
+dotnet_diagnostic.CS1591.severity = silent
 
 ###############################
 # C# Coding Conventions       #
