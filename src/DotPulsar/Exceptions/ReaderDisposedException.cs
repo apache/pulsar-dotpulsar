@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Reader has been disposed
+/// </summary>
 public sealed class ReaderDisposedException : ObjectDisposedException
 {
     public ReaderDisposedException(string objectName) : base(objectName) { }

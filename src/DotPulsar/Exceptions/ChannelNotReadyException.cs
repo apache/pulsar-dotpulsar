@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// The channel is not ready yet
+/// </summary>
 public sealed class ChannelNotReadyException : DotPulsarException
 {
     public ChannelNotReadyException() : base("The channel is not ready yet") { }

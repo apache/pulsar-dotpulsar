@@ -32,6 +32,9 @@ public sealed class PulsarClient : IPulsarClient
     private readonly IHandleException _exceptionHandler;
     private int _isDisposed;
 
+    /// <summary>
+    /// The client's service url.
+    /// </summary>
     public Uri ServiceUrl { get; }
 
     internal PulsarClient(

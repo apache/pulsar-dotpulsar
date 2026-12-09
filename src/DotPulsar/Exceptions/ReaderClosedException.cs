@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Reader has closed
+/// </summary>
 public sealed class ReaderClosedException : DotPulsarException
 {
     public ReaderClosedException() : base("Reader has closed") { }

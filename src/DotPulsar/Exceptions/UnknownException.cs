@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Unknown error
+/// </summary>
 public sealed class UnknownException : DotPulsarException
 {
     public UnknownException(string message) : base(message) { }

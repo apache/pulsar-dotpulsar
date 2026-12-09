@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Error while serializing or deserializing a message with its schema
+/// </summary>
 public sealed class SchemaSerializationException : DotPulsarException
 {
     public SchemaSerializationException(string message) : base(message) { }

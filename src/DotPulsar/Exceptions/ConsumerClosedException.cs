@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Consumer has closed
+/// </summary>
 public sealed class ConsumerClosedException : DotPulsarException
 {
     public ConsumerClosedException() : base("Consumer has closed") { }

@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Invalid configuration
+/// </summary>
 public sealed class ConfigurationException : DotPulsarException
 {
     public ConfigurationException(string message) : base(message) { }

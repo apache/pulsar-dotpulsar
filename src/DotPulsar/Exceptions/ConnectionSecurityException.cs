@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Cannot enforce the configured encryption policy
+/// </summary>
 public sealed class ConnectionSecurityException : DotPulsarException
 {
     public ConnectionSecurityException(string message) : base(message) { }

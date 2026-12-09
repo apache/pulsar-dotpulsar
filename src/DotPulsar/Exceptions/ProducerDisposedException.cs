@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Producer has been disposed
+/// </summary>
 public sealed class ProducerDisposedException : ObjectDisposedException
 {
     public ProducerDisposedException(string objectName) : base(objectName) { }

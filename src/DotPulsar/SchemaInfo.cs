@@ -24,6 +24,9 @@ public sealed class SchemaInfo
     internal SchemaInfo(Internal.PulsarApi.Schema schema)
         => PulsarSchema = schema;
 
+    /// <summary>
+    /// Initializes a new instance using the specified name, data, type and properties.
+    /// </summary>
     public SchemaInfo(string name, byte[] data, SchemaType type, IReadOnlyDictionary<string, string> properties)
     {
         PulsarSchema = new Internal.PulsarApi.Schema

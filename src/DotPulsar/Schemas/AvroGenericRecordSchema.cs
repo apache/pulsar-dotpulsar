@@ -20,6 +20,9 @@ using System.Buffers;
 using System.Reflection;
 using System.Text;
 
+/// <summary>
+/// Schema definition for Avro messages using Avro.Generic.GenericRecord.
+/// </summary>
 public sealed class AvroGenericRecordSchema<T> : ISchema<T>
 {
     private const string AvroSchemafullName = "Avro.Schema";

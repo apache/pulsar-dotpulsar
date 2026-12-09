@@ -14,6 +14,9 @@
 
 namespace DotPulsar;
 
+/// <summary>
+/// Context for an exception caught while executing an operation.
+/// </summary>
 public sealed class ExceptionContext
 {
     internal ExceptionContext(Exception exception, CancellationToken cancellationToken)

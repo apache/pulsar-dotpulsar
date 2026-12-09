@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Client has been disposed
+/// </summary>
 public sealed class PulsarClientDisposedException : ObjectDisposedException
 {
     public PulsarClientDisposedException() : base(typeof(PulsarClient).FullName) { }

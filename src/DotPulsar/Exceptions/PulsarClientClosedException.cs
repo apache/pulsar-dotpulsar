@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Client has closed
+/// </summary>
 public sealed class PulsarClientClosedException : DotPulsarException
 {
     public PulsarClientClosedException() : base("Client has closed") { }

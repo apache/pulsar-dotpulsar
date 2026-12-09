@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Consumer has been disposed
+/// </summary>
 public sealed class ConsumerDisposedException : ObjectDisposedException
 {
     public ConsumerDisposedException(string objectName) : base(objectName) { }

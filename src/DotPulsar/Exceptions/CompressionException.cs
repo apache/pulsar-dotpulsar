@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Error while compressing or decompressing message payload
+/// </summary>
 public sealed class CompressionException : DotPulsarException
 {
     public CompressionException(string message) : base(message) { }

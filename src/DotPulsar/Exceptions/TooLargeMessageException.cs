@@ -19,6 +19,9 @@ namespace DotPulsar.Exceptions;
 /// </summary>
 public sealed class TooLargeMessageException : DotPulsarException
 {
+    /// <summary>
+    /// Initializes a new instance using the specified message size and maximum message size.
+    /// </summary>
     public TooLargeMessageException(int messageSize, int maxMessageSize)
         : base($"The message size is {messageSize} bytes but the maximum message size allowed is {maxMessageSize} bytes")
     {
@@ -26,6 +29,13 @@ public sealed class TooLargeMessageException : DotPulsarException
         MaxMessageSize = maxMessageSize;
     }
 
+    /// <summary>
+    /// The size of the message that exceeded the maximum message size.
+    /// </summary>
     public int MessageSize { get; }
+
+    /// <summary>
+    /// The maximum message size allowed.
+    /// </summary>
     public int MaxMessageSize { get; }
 }

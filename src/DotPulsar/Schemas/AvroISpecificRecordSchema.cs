@@ -21,6 +21,9 @@ using System.Buffers;
 using System.Reflection;
 using System.Text;
 
+/// <summary>
+/// Schema definition for Avro messages using classes that implement Avro.Specific.ISpecificRecord.
+/// </summary>
 public sealed class AvroISpecificRecordSchema<T> : ISchema<T>
 {
     private const string SchemaField = "_SCHEMA";

@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Producer has closed
+/// </summary>
 public sealed class ProducerClosedException : DotPulsarException
 {
     public ProducerClosedException() : base("Producer has closed") { }

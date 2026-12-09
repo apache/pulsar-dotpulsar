@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// Base exception for all DotPulsar errors
+/// </summary>
 public abstract class DotPulsarException : Exception
 {
     public DotPulsarException(string message) : base(message) { }

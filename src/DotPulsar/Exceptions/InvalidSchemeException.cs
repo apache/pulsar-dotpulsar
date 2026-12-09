@@ -14,6 +14,9 @@
 
 namespace DotPulsar.Exceptions;
 
+/// <summary>
+/// The scheme of the service url is not valid
+/// </summary>
 public sealed class InvalidSchemeException : DotPulsarException
 {
     public InvalidSchemeException(string message) : base(message) { }
