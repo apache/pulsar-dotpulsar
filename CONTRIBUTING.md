@@ -70,7 +70,7 @@ We use and recommend the following workflow:
    - Get agreement from maintainers that your proposed change is a good one.
    - Clearly state that you are going to take on implementing it, if that's the case. You can request that the issue be assigned to you. Note: The issue filer and the implementer don't have to be the same person.
 2. Create a personal fork of the repository on GitHub (if you don't already have one).
-3. In your fork, create a branch off of main (`git checkout -b my_feature`).
+3. In your fork, create a branch off of master (`git checkout -b my_feature`).
    - Name the branch so that it clearly communicates your intentions, such as issue-123 or githubhandle-issue.
    - Branches are useful since they isolate your changes from incoming changes from upstream. They also enable you to create multiple PRs from the same fork.
 4. Make and commit your changes to your branch.
@@ -83,13 +83,13 @@ We use and recommend the following workflow:
    - State in the description what issue or improvement your change is addressing.
    - Check if all the Continuous Integration checks are passing.
 8. Wait for feedback or approval of your changes from the maintainers.
-   - Should you receive feedback. The maintainer will apply the label 'WIP' to indicate that you should incorporate the changes.
+   - Should you receive feedback, the maintainer will apply the label 'WIP' to indicate that you should incorporate the changes.
 9. If all looks good, and all checks are green, your PR will be merged.
    - The next official build will automatically include your change.
    - You can delete the branch you used for making the change.
 
 
-If a PR or issue has no activity and thus gone stale, it will be closed after six months.
+If a PR or issue has no activity and has thus gone stale, it will be closed after six months.
 
 ### Commit Messages
 
@@ -110,7 +110,7 @@ Fix #42
 
 ### File Headers
 
-The following file header is the used for files in this repo. Please use it for new files.
+The following file header is used for files in this repo. Please use it for new files.
 
 ```
 /*

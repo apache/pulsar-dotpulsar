@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Removed
 
-- .NET 8 and 9 removed as a target frameworks
+- .NET 8 and 9 removed as target frameworks
 
 ### Fixed
 
@@ -202,7 +202,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Removed
 
 - The HashDepot dependency has been removed
-- .NET 6 and 7 removed as a target frameworks
+- .NET 6 and 7 removed as target frameworks
 
 ## [4.3.2] - 2025-09-17
 

@@ -132,7 +132,7 @@ public class BatchContentionBenchmarks
 internal static class BatchSetup
 {
     public static BatchHandler<byte[]> CreateHandler()
-        => new(true, new MessageFactory<byte[]>(DotPulsar.Schema.ByteArray));
+        => new(true, "benchmark", new MessageFactory<byte[]>(DotPulsar.Schema.ByteArray));
 
     public static MessageMetadata CreateMetadata(int count)
         => new() { ProducerName = "benchmark", NumMessagesInBatch = count, PublishTime = 1, SequenceId = 1 };

@@ -36,21 +36,21 @@ public static class ReceiveExtensions
     /// </summary>
     public static bool TryReceive<TMessage>(this IReceive<TMessage> receiver, out TMessage? message)
     {
-
         var cts = _ctsPool.Get();
         var messageTask = receiver.Receive(cts.Token);
+        var received = messageTask.IsCompletedSuccessfully;
 
         if (!messageTask.IsCompleted)
             cts.Cancel();
         else
             _ctsPool.Return(cts);
 
-        if (messageTask.IsCompletedSuccessfully)
+        if (received)
             message = messageTask.Result;
         else
             message = default;
 
-        return messageTask.IsCompletedSuccessfully;
+        return received;
     }
 
     /// <summary>

@@ -20,7 +20,7 @@ using DotPulsar.Internal;
 public class AwaiterTests
 {
     [Fact]
-    public void SetResult_GivenSingleEntry_ShouldCompleteTask()
+    public async Task SetResult_GivenSingleEntry_ShouldCompleteTask()
     {
         //Arrange
         var sut = new Awaiter<string, string>();
@@ -31,7 +31,7 @@ public class AwaiterTests
 
         //Assert
         task.IsCompletedSuccessfully.ShouldBeTrue();
-        task.Result.ShouldBe("value1");
+        (await task).ShouldBe("value1");
 
         //Annihilate
         sut.Dispose();
@@ -86,7 +86,7 @@ public class AwaiterTests
     }
 
     [Fact]
-    public void AddTaskCompletionSource_GivenDuplicateKey_ShouldCompleteNewTcsOnSetResult()
+    public async Task AddTaskCompletionSource_GivenDuplicateKey_ShouldCompleteNewTcsOnSetResult()
     {
         //Arrange
         var sut = new Awaiter<string, string>();
@@ -99,7 +99,7 @@ public class AwaiterTests
 
         //Assert — the NEW TCS should receive the result
         newTcs.Task.IsCompletedSuccessfully.ShouldBeTrue();
-        newTcs.Task.Result.ShouldBe("receipt");
+        (await newTcs.Task).ShouldBe("receipt");
 
         //Annihilate
         sut.Dispose();
@@ -124,7 +124,7 @@ public class AwaiterTests
     }
 
     [Fact]
-    public void CreateTask_GivenDuplicateKey_ShouldCompleteNewTaskOnSetResult()
+    public async Task CreateTask_GivenDuplicateKey_ShouldCompleteNewTaskOnSetResult()
     {
         //Arrange
         var sut = new Awaiter<string, string>();
@@ -136,7 +136,7 @@ public class AwaiterTests
 
         //Assert
         newTask.IsCompletedSuccessfully.ShouldBeTrue();
-        newTask.Result.ShouldBe("receipt");
+        (await newTask).ShouldBe("receipt");
 
         //Annihilate
         sut.Dispose();

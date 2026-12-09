@@ -16,7 +16,7 @@ Let's take a look at a "Hello world" example, where we first produce a message a
 
 First, we need a Pulsar setup. See [Pulsar docs](https://pulsar.apache.org/docs/getting-started-home/) for how to set up a local standalone Pulsar instance.
 
-Install the NuGet package [DotPulsar](https://www.nuget.org/packages/DotPulsar/) and run the follow code example:
+Install the NuGet package [DotPulsar](https://www.nuget.org/packages/DotPulsar/) and run the following code example:
 
 ```csharp
 using DotPulsar;

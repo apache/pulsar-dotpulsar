@@ -26,7 +26,7 @@ You can find alternative installation [instructions here](https://learn.microsof
 dotnet --info
 ```
 
-pulsar-dotpulsar requires dotnet sdk 9.0.x for building. Run `brew upgrade --cask dotnet-sdk` to upgrade to 9.0.x unless that is already installed.
+pulsar-dotpulsar requires dotnet sdk 11.0.x for building. Run `brew upgrade --cask dotnet-sdk` to upgrade to 11.0.x unless that is already installed.
 
 
 ## Validating source release
