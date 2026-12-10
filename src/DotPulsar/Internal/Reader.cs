@@ -98,6 +98,8 @@ public sealed class Reader<TMessage> : IReader<TMessage>
         _subReaders = new SubReader<TMessage>[numberOfSubReaders];
         var monitoringTasks = new Task<ReaderState>[numberOfSubReaders];
         var states = new ReaderState[numberOfSubReaders];
+        var finalSubReaders = 0;
+        var neverEndingTask = new TaskCompletionSource<ReaderState>().Task;
         _subReaderIndex = _isPartitionedTopic ? -1 : 0;
 
         for (var i = 0; i < numberOfSubReaders; i++)
@@ -123,7 +125,14 @@ public sealed class Reader<TMessage> : IReader<TMessage>
 
                 var state = task.Result;
                 states[i] = state;
-                monitoringTasks[i] = _subReaders[i].State.OnStateChangeFrom(state, _cts.Token).AsTask();
+                if (_subReaders[i].State.IsFinalState(state))
+                {
+                    // final states never change again, so park the task instead of re-arming it
+                    monitoringTasks[i] = neverEndingTask;
+                    ++finalSubReaders;
+                }
+                else
+                    monitoringTasks[i] = _subReaders[i].State.OnStateChangeFrom(state, _cts.Token).AsTask();
             }
 
             if (!_isPartitionedTopic)
@@ -138,6 +147,10 @@ public sealed class Reader<TMessage> : IReader<TMessage>
                 _state.SetState(ReaderState.Disconnected);
             else
                 _state.SetState(ReaderState.PartiallyConnected);
+
+            // all sub-readers reached a final state, there is nothing left to monitor
+            if (finalSubReaders == numberOfSubReaders)
+                return;
         }
     }
 

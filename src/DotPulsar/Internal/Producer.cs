@@ -110,6 +110,8 @@ public sealed class Producer<TMessage> : IProducer<TMessage>, IRegisterEvent
         var numberOfSubProducers = isPartitionedTopic ? numberOfPartitions : 1;
         var monitoringTasks = new Task<ProducerState>[numberOfSubProducers];
         var states = new ProducerState[numberOfSubProducers];
+        var finalSubProducers = 0;
+        var neverEndingTask = new TaskCompletionSource<ProducerState>().Task;
 
         for (var i = 0; i < numberOfSubProducers; ++i)
         {
@@ -133,7 +135,14 @@ public sealed class Producer<TMessage> : IProducer<TMessage>, IRegisterEvent
 
                 var state = task.Result;
                 states[i] = state;
-                monitoringTasks[i] = _producers[i].State.OnStateChangeFrom(state, _cts.Token).AsTask();
+                if (_producers[i].State.IsFinalState(state))
+                {
+                    // final states never change again, so park the task instead of re-arming it
+                    monitoringTasks[i] = neverEndingTask;
+                    ++finalSubProducers;
+                }
+                else
+                    monitoringTasks[i] = _producers[i].State.OnStateChangeFrom(state, _cts.Token).AsTask();
             }
 
             if (!isPartitionedTopic)
@@ -150,6 +159,10 @@ public sealed class Producer<TMessage> : IProducer<TMessage>, IRegisterEvent
                 _state.SetState(ProducerState.PartiallyConnected);
             else
                 _state.SetState(ProducerState.WaitingForExclusive);
+
+            // all sub-producers reached a final state, there is nothing left to monitor
+            if (finalSubProducers == monitoringTasks.Length)
+                return;
         }
     }
 

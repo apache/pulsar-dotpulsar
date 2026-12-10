@@ -140,6 +140,8 @@ public sealed class Consumer<TMessage> : IConsumer<TMessage>
         _receiveTasks = Enumerable.Repeat(_neverEndingTask.Task, _numberOfSubConsumers + 1).ToArray();
         var monitoringTasks = new Task<ConsumerStateChanged>[_numberOfSubConsumers];
         var states = new ConsumerState[_numberOfSubConsumers];
+        var finalSubConsumers = 0;
+        var neverEndingTask = new TaskCompletionSource<ConsumerStateChanged>().Task;
 
         for (var i = 0; i < _numberOfSubConsumers; ++i)
         {
@@ -169,7 +171,14 @@ public sealed class Consumer<TMessage> : IConsumer<TMessage>
                 var consumerStateChanged = task.Result;
                 var state = consumerStateChanged.ConsumerState;
                 states[i] = state;
-                monitoringTasks[i] = consumerStateChanged.Consumer.StateChangedFrom(state, _cts.Token).AsTask();
+                if (consumerStateChanged.Consumer.State.IsFinalState(state))
+                {
+                    // final states never change again, so park the task instead of re-arming it
+                    monitoringTasks[i] = neverEndingTask;
+                    ++finalSubConsumers;
+                }
+                else
+                    monitoringTasks[i] = consumerStateChanged.Consumer.StateChangedFrom(state, _cts.Token).AsTask();
             }
 
             if (_singleSubConsumer is not null)
@@ -188,6 +197,10 @@ public sealed class Consumer<TMessage> : IConsumer<TMessage>
                 _state.SetState(ConsumerState.PartiallyConnected);
             else
                 _state.SetState(ConsumerState.Inactive);
+
+            // all sub-consumers reached a final state, there is nothing left to monitor
+            if (finalSubConsumers == _numberOfSubConsumers)
+                return;
         }
     }
 
