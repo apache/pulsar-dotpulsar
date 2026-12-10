@@ -68,6 +68,9 @@ public sealed class Connector
             var type = Uri.CheckHostName(host);
 
 #if NETSTANDARD2_0 || NETSTANDARD2_1
+            // Disposing the client aborts an in-progress connect - the token-less overloads cannot observe the token themselves.
+            using var registration = cancellationToken.Register(() => tcpClient.Dispose());
+
             if (type == UriHostNameType.IPv4 || type == UriHostNameType.IPv6)
                 await tcpClient.ConnectAsync(IPAddress.Parse(host), port).ConfigureAwait(false);
             else
