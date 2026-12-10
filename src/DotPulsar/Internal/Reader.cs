@@ -28,6 +28,7 @@ public sealed class Reader<TMessage> : IReader<TMessage>
     private readonly IConnectionPool _connectionPool;
     private readonly ProcessManager _processManager;
     private readonly CancellationTokenSource _cts;
+    private readonly Task _setupTask;
     private readonly Executor _executor;
     private readonly StateManager<ReaderState> _state;
     private readonly SemaphoreSlim _semaphoreSlim;
@@ -68,7 +69,7 @@ public sealed class Reader<TMessage> : IReader<TMessage>
 
         _emptyTaskCompletionSource = new TaskCompletionSource<IMessage<TMessage>>();
 
-        _ = Setup();
+        _setupTask = Setup();
     }
 
     private async Task Setup()
@@ -264,6 +265,7 @@ public sealed class Reader<TMessage> : IReader<TMessage>
             return;
 
         _cts.Cancel();
+        await _setupTask.ConfigureAwait(false);
         _cts.Dispose();
 
         await _processManager.DisposeAsync().ConfigureAwait(false);

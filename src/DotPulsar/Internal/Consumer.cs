@@ -28,6 +28,7 @@ public sealed class Consumer<TMessage> : IConsumer<TMessage>
     private readonly StateManager<ConsumerState> _state;
     private readonly ConsumerOptions<TMessage> _consumerOptions;
     private readonly CancellationTokenSource _cts;
+    private readonly Task _setupTask;
     private readonly IHandleException _exceptionHandler;
     private readonly Executor _executor;
     private readonly SemaphoreSlim _semaphoreSlim;
@@ -82,7 +83,7 @@ public sealed class Consumer<TMessage> : IConsumer<TMessage>
         _subConsumers = [];
         _singleSubConsumer = null;
 
-        _ = Setup();
+        _setupTask = Setup();
     }
 
     private async Task Setup()
@@ -210,6 +211,7 @@ public sealed class Consumer<TMessage> : IConsumer<TMessage>
             return;
 
         _cts.Cancel();
+        await _setupTask.ConfigureAwait(false);
         _cts.Dispose();
 
         await _processManager.DisposeAsync().ConfigureAwait(false);

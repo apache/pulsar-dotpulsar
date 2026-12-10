@@ -37,6 +37,7 @@ public sealed class Producer<TMessage> : IProducer<TMessage>, IRegisterEvent
     private readonly ConcurrentDictionary<int, SubProducer> _producers;
     private readonly IMessageRouter _messageRouter;
     private readonly CancellationTokenSource _cts;
+    private readonly Task _setupTask;
     private readonly Executor _executor;
     private int _isDisposed;
     private int _producerCount;
@@ -82,7 +83,7 @@ public sealed class Producer<TMessage> : IProducer<TMessage>, IRegisterEvent
         _executor = new Executor(Guid.Empty, this, _exceptionHandler);
         _producers = new ConcurrentDictionary<int, SubProducer>();
         SendChannel = new SendChannel<TMessage>(this);
-        _ = Setup();
+        _setupTask = Setup();
     }
 
     private async Task Setup()
@@ -190,6 +191,7 @@ public sealed class Producer<TMessage> : IProducer<TMessage>, IRegisterEvent
             return;
 
         _cts.Cancel();
+        await _setupTask.ConfigureAwait(false);
         _cts.Dispose();
 
         await _processManager.DisposeAsync().ConfigureAwait(false);
