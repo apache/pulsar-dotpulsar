@@ -17,6 +17,7 @@ namespace DotPulsar.Internal;
 using DotPulsar.Abstractions;
 using DotPulsar.Exceptions;
 using DotPulsar.Internal.Abstractions;
+using DotPulsar.Internal.Exceptions;
 using DotPulsar.Internal.Extensions;
 using DotPulsar.Internal.PulsarApi;
 using System.Collections.Concurrent;
@@ -171,6 +172,8 @@ public sealed class ConnectionPool : IConnectionPool
 
         var connection = Connection.Connect(new PulsarStream(stream), _authentication, _keepAliveInterval, _closeInactiveConnectionsInterval);
 
+        _ = DisposeConnectionOnStateChangeAsync(url, connection);
+
         try
         {
             var response = await connection.Send(commandConnect, cancellationToken).ConfigureAwait(false);
@@ -184,7 +187,12 @@ public sealed class ConnectionPool : IConnectionPool
         }
 
         _connections[url] = connection;
-        _ = DisposeConnectionOnStateChangeAsync(url, connection);
+
+        if (connection.State.IsFinalState())
+        {
+            await DisposeConnection(url, connection).ConfigureAwait(false);
+            throw new ConnectionDisposedException();
+        }
 
         return connection;
     }
@@ -198,9 +206,6 @@ public sealed class ConnectionPool : IConnectionPool
         }
         catch
         {
-            // This runs fire-and-forget once the connection leaves the Connected state, so a
-            // faulted disposal has nowhere to be reported to; letting it escape would take down
-            // the host process.
         }
     }
 
