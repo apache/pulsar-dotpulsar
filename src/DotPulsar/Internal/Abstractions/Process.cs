@@ -53,6 +53,7 @@ public abstract class Process : IProcess
         _cancellationTokenSource.Cancel();
         if (_actionProcessorTask is not null)
             await _actionProcessorTask.ConfigureAwait(false);
+        _cancellationTokenSource.Dispose();
     }
 
     public void Handle(IEvent e)

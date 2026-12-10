@@ -30,7 +30,6 @@ public sealed class ConnectionPool : IConnectionPool
     private readonly EncryptionPolicy _encryptionPolicy;
     private readonly ConcurrentDictionary<PulsarUrl, Connection> _connections;
     private readonly ConcurrentDictionary<PulsarUrl, SemaphoreSlim> _connectionGates;
-    private readonly CancellationTokenSource _cancellationTokenSource;
     private readonly string? _listenerName;
     private readonly TimeSpan _closeInactiveConnectionsInterval;
     private readonly TimeSpan _keepAliveInterval;
@@ -53,7 +52,6 @@ public sealed class ConnectionPool : IConnectionPool
         _listenerName = listenerName;
         _connections = new ConcurrentDictionary<PulsarUrl, Connection>();
         _connectionGates = new ConcurrentDictionary<PulsarUrl, SemaphoreSlim>();
-        _cancellationTokenSource = new CancellationTokenSource();
         _closeInactiveConnectionsInterval = closeInactiveConnectionsInterval;
         _keepAliveInterval = keepAliveInterval;
         _authentication = authentication;
@@ -61,8 +59,6 @@ public sealed class ConnectionPool : IConnectionPool
 
     public async ValueTask DisposeAsync()
     {
-        _cancellationTokenSource.Cancel();
-
         foreach (var entry in _connections.ToArray())
         {
             await DisposeConnection(entry.Key, entry.Value).ConfigureAwait(false);
@@ -174,12 +170,38 @@ public sealed class ConnectionPool : IConnectionPool
             commandConnect = WithProxyToBroker(commandConnect, url.Logical);
 
         var connection = Connection.Connect(new PulsarStream(stream), _authentication, _keepAliveInterval, _closeInactiveConnectionsInterval);
-        _ = connection.State.OnStateChangeFrom(ConnectionState.Connected, CancellationToken.None).AsTask().ContinueWith(t => DisposeConnection(url, connection), CancellationToken.None);
-        var response = await connection.Send(commandConnect, cancellationToken).ConfigureAwait(false);
-        response.Expect(BaseCommand.Types.Type.Connected);
+
+        try
+        {
+            var response = await connection.Send(commandConnect, cancellationToken).ConfigureAwait(false);
+            response.Expect(BaseCommand.Types.Type.Connected);
+            connection.MaxMessageSize = response.Connected.MaxMessageSize;
+        }
+        catch
+        {
+            await DisposeConnection(url, connection).ConfigureAwait(false);
+            throw;
+        }
+
         _connections[url] = connection;
-        connection.MaxMessageSize = response.Connected.MaxMessageSize;
+        _ = DisposeConnectionOnStateChangeAsync(url, connection);
+
         return connection;
+    }
+
+    private async Task DisposeConnectionOnStateChangeAsync(PulsarUrl url, Connection connection)
+    {
+        try
+        {
+            await connection.State.OnStateChangeFrom(ConnectionState.Connected, CancellationToken.None).ConfigureAwait(false);
+            await DisposeConnection(url, connection).ConfigureAwait(false);
+        }
+        catch
+        {
+            // This runs fire-and-forget once the connection leaves the Connected state, so a
+            // faulted disposal has nowhere to be reported to; letting it escape would take down
+            // the host process.
+        }
     }
 
     private async ValueTask DisposeConnection(PulsarUrl serviceUrl, Connection connection)
