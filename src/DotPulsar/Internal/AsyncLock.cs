@@ -112,16 +112,16 @@ public sealed class AsyncLock : IAsyncDisposable
         {
             node = _pending.First;
             if (node is not null)
+            {
                 _pending.RemoveFirst();
+                node.Value.SetResult(_releaser);
+            }
             else if (_semaphoreSlim.CurrentCount == 0)
                 _semaphoreSlim.Release();
         }
 
         if (node is not null)
-        {
-            node.Value.SetResult(_releaser);
             node.Value.Dispose();
-        }
     }
 
     private void ThrowIfDisposed()
