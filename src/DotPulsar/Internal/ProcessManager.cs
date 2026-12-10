@@ -36,10 +36,24 @@ public sealed class ProcessManager : IRegisterEvent, IAsyncDisposable
     public void Add(IProcess process)
         => _processes[process.CorrelationId] = process;
 
-    private async void Remove(Guid correlationId)
+    private void Remove(Guid correlationId)
     {
         if (_processes.TryRemove(correlationId, out var process))
+            _ = DisposeRemovedProcessAsync(process);
+    }
+
+    private static async Task DisposeRemovedProcessAsync(IProcess process)
+    {
+        try
+        {
             await process.DisposeAsync().ConfigureAwait(false);
+        }
+        catch
+        {
+            // Removal runs fire-and-forget from the synchronous Register method, so a faulted
+            // disposal has nowhere to be reported to; letting it escape would take down the
+            // host process.
+        }
     }
 
     public void Register(IEvent e)
