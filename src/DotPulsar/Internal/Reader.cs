@@ -97,7 +97,7 @@ public sealed class Reader<TMessage> : IReader<TMessage>
         _receiveTasks = new Task<IMessage<TMessage>>[numberOfSubReaders];
         _subReaders = new SubReader<TMessage>[numberOfSubReaders];
         var monitoringTasks = new Task<ReaderState>[numberOfSubReaders];
-        var states = new ReaderState[numberOfSubReaders];
+        var states = Enumerable.Repeat(ReaderState.Disconnected, numberOfSubReaders).ToArray();
         var finalSubReaders = 0;
         var neverEndingTask = new TaskCompletionSource<ReaderState>().Task;
         _subReaderIndex = _isPartitionedTopic ? -1 : 0;
