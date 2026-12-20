@@ -11,6 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - .NET 11 added as a target framework
 - Zstd compression for .NET 11 using the built-in Zstandard APIs from System.IO.Compression
 
+### Added
+
+- 'TraceCorrelation' on ProcessingOptions for choosing how the process trace is correlated with the message's send trace, if tracing is enabled
+    - 'None' (the default): no correlation
+    - 'Link': the process trace links to the send trace (equivalent to setting 'LinkTraces' to 'true')
+    - 'Parent': the process trace is a child of the send trace and links to both the send trace and the ambient trace (if any), following the opt-in behavior described in the OpenTelemetry semantic conventions for messaging
+
 ### Changed
 
 - **Breaking**: Renamed the OpenTelemetry metadata fields for tracing from 'messaging.trace_parent' to 'traceparent' and 'messaging.trace_state' to 'tracestate'
