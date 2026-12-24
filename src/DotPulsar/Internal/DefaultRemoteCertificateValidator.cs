@@ -47,16 +47,28 @@ public sealed class DefaultRemoteCertificateValidator : IValidateRemoteCertifica
             if (_trustedCertificateAuthority is null || chain is null || certificate is null)
                 return false;
 
-            chain.ChainPolicy.ExtraStore.Add(_trustedCertificateAuthority);
-            _ = chain.Build((X509Certificate2) certificate);
+#if NETSTANDARD2_0 || NETSTANDARD2_1
+            using var rebuiltChain = new X509Chain();
+            rebuiltChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+            rebuiltChain.ChainPolicy.ExtraStore.Add(_trustedCertificateAuthority);
+            for (var i = 1; i < chain.ChainElements.Count; i++)
+                rebuiltChain.ChainPolicy.ExtraStore.Add(chain.ChainElements[i].Certificate);
 
-            for (var i = 0; i < chain.ChainElements.Count; i++)
-            {
-                if (chain.ChainElements[i].Certificate.Thumbprint == _trustedCertificateAuthority.Thumbprint)
-                    return true;
-            }
+            _ = rebuiltChain.Build((X509Certificate2) certificate);
 
-            return false;
+            return rebuiltChain.ChainStatus.All(status => status.Status is X509ChainStatusFlags.NoError or X509ChainStatusFlags.UntrustedRoot)
+                && rebuiltChain.ChainElements.Count > 0
+                && rebuiltChain.ChainElements[rebuiltChain.ChainElements.Count - 1].Certificate.Thumbprint == _trustedCertificateAuthority.Thumbprint;
+#else
+            using var rebuiltChain = new X509Chain();
+            rebuiltChain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+            rebuiltChain.ChainPolicy.CustomTrustStore.Add(_trustedCertificateAuthority);
+            rebuiltChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+            for (var i = 1; i < chain.ChainElements.Count; i++)
+                rebuiltChain.ChainPolicy.ExtraStore.Add(chain.ChainElements[i].Certificate);
+
+            return rebuiltChain.Build((X509Certificate2) certificate);
+#endif
         }
 
         return true;
