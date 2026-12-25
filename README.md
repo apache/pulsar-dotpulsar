@@ -1,6 +1,7 @@
 # DotPulsar
 
 ![CI - Unit](https://github.com/apache/pulsar-dotpulsar/workflows/CI%20-%20Unit/badge.svg)
+[![NuGet](https://img.shields.io/nuget/v/DotPulsar.svg)](https://www.nuget.org/packages/DotPulsar/)
 
 The official .NET client library for [Apache Pulsar](https://pulsar.apache.org/).
 
@@ -46,6 +47,8 @@ await foreach (var message in consumer.Messages())
 ```
 
 For a more in-depth tour of the API, please visit the [Wiki](https://github.com/apache/pulsar-dotpulsar/wiki).
+
+For complete, runnable examples, see the [samples](samples/) directory, which contains projects for producing, consuming, and reading messages.
 
 ## Supported features
 
